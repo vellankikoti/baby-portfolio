@@ -35,7 +35,7 @@ if (!inputs.length) {
   process.exit(1);
 }
 
-const sh = (cmd, a, opts = {}) => execFileSync(cmd, a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], ...opts }).trim();
+const sh = (cmd, a, opts = {}) => execFileSync(cmd, a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], ...opts })?.trim() ?? '';
 
 // ---- locate (or clone) the photos repo -------------------------------------------------------
 const albumRepo = sh('git', ['-C', ROOT, 'remote', 'get-url', 'origin']).replace(/^.*github\.com[:/]/, '').replace(/\.git$/, '');

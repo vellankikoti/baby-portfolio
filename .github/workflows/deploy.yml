@@ -20,6 +20,7 @@ env:
   # Secrets: PHOTOS_REPO ("owner/name") plus either PHOTOS_REPO_SSH_KEY (read-only deploy key)
   # or PHOTOS_REPO_TOKEN (fine-grained PAT with read-only Contents).
   PHOTOS_REPO: ${{ secrets.PHOTOS_REPO }}
+  HAS_MEDIA_KEY: ${{ secrets.MEDIA_CACHE_KEY != '' }}
 
 jobs:
   check:
@@ -107,6 +108,32 @@ jobs:
           key: media-${{ hashFiles('uploads/photos/**', 'scripts/process-memories.mjs') }}
           restore-keys: media-
 
+      # Real photos: the processed images ARE cached, but only as a GPG (AES-256, integrity-checked)
+      # blob encrypted with the MEDIA_CACHE_KEY secret. Anyone who reads the cache gets ciphertext;
+      # this workflow never runs for pull requests or forks, so the key never leaves it.
+      # Without the secret it falls back to encoding everything from scratch (~10 s per photo).
+      - name: Restore encrypted image cache
+        id: media-restore
+        if: env.PHOTOS_REPO != '' && env.HAS_MEDIA_KEY == 'true'
+        uses: actions/cache/restore@v6
+        with:
+          path: .media-cache.gpg
+          key: media-enc-${{ hashFiles('uploads/photos/**', 'scripts/process-memories.mjs') }}
+          restore-keys: media-enc-
+
+      - name: Decrypt image cache
+        if: steps.media-restore.outputs.cache-matched-key != ''
+        env:
+          MEDIA_CACHE_KEY: ${{ secrets.MEDIA_CACHE_KEY }}
+        run: |
+          install -m 600 /dev/null "$RUNNER_TEMP/mk" && printf '%s' "$MEDIA_CACHE_KEY" > "$RUNNER_TEMP/mk"
+          if gpg --batch --quiet --pinentry-mode loopback --passphrase-file "$RUNNER_TEMP/mk" -d .media-cache.gpg | tar -x; then
+            echo "Restored $(ls public/media | wc -l) cached image files."
+          else
+            echo "Cache could not be decrypted; encoding from scratch."; rm -rf .cache public/media
+          fi
+          rm -f "$RUNNER_TEMP/mk" .media-cache.gpg
+
       - id: pages
         uses: actions/configure-pages@v6
 
@@ -114,6 +141,23 @@ jobs:
 
       - name: Process photos (EXIF dates, GPS strip, quality scoring, AVIF/WebP)
         run: npm run process-photos -- --quiet
+
+      - name: Save encrypted image cache
+        if: env.PHOTOS_REPO != '' && env.HAS_MEDIA_KEY == 'true' && steps.media-restore.outputs.cache-hit != 'true'
+        env:
+          MEDIA_CACHE_KEY: ${{ secrets.MEDIA_CACHE_KEY }}
+        run: |
+          install -m 600 /dev/null "$RUNNER_TEMP/mk" && printf '%s' "$MEDIA_CACHE_KEY" > "$RUNNER_TEMP/mk"
+          tar -c .cache public/media | gpg --batch --quiet --pinentry-mode loopback --passphrase-file "$RUNNER_TEMP/mk" \
+            --symmetric --cipher-algo AES256 --compress-algo none -o .media-cache.gpg
+          rm -f "$RUNNER_TEMP/mk"
+
+      - uses: actions/cache/save@v6
+        if: env.PHOTOS_REPO != '' && env.HAS_MEDIA_KEY == 'true' && steps.media-restore.outputs.cache-hit != 'true'
+        continue-on-error: true
+        with:
+          path: .media-cache.gpg
+          key: ${{ steps.media-restore.outputs.cache-primary-key }}
 
       - name: Build site
         run: npm run build:site
