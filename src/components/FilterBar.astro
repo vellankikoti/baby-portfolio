@@ -1,6 +1,5 @@
 ---
 import { config, memories } from '../lib/site';
-const counts = { all: memories.stats.total, highlights: memories.stats.highlights };
 const themes = [
   ['gallery-white', 'Gallery White', '#ffffff', '#1d1d1f'],
   ['warm-linen', 'Warm Linen', '#faf8f5', '#2b2722'],
@@ -8,26 +7,46 @@ const themes = [
   ['starlight-dark', 'Starlight Dark', '#000000', '#f5f5f7'],
 ];
 const allowSwitch = config.theme?.allowVisitorThemeSwitch !== false;
+const iconBtn = 'grid size-9 shrink-0 place-items-center rounded-full bg-surface text-ink hover:bg-surface-2';
+const menu = 'absolute right-0 top-11 z-10 rounded-2xl border border-line bg-bg p-1.5 shadow-[var(--shadow)]';
 ---
-<div class="sticky top-0 z-40 border-b border-line bg-[color-mix(in_oklab,var(--bg)_84%,transparent)] backdrop-blur-xl backdrop-saturate-150" id="filterbar">
-  <div class="relative mx-auto flex max-w-[80rem] items-center gap-2 px-5 py-2.5 sm:gap-3 sm:px-8">
-    <a href="#top" class="serif mr-1 hidden shrink-0 text-[1.45rem] leading-none sm:block">{config.childName}</a>
-    <div class="flex shrink-0 gap-1 rounded-full bg-surface p-1 text-[13.5px] font-medium" role="group" aria-label="Show">
-      <button type="button" class="pill rounded-full px-3 py-1.5 sm:px-3.5" data-filter-btn="all" aria-pressed="true">All <span class="tabular opacity-55">{counts.all}</span></button>
-      <button type="button" class="pill rounded-full px-3 py-1.5 sm:px-3.5" data-filter-btn="highlights" aria-pressed="false">Highlights</button>
-      <button type="button" class="pill rounded-full px-3 py-1.5 sm:px-3.5" data-filter-btn="milestones" aria-pressed="false">Milestones</button>
+<div class="sticky top-0 z-40 mt-16 border-b border-line bg-[color-mix(in_oklab,var(--bg)_86%,transparent)] backdrop-blur-xl backdrop-saturate-150 sm:mt-24" id="filterbar">
+  <div class="relative mx-auto flex max-w-[76rem] items-center gap-1.5 px-4 py-2.5 sm:gap-3 sm:px-8">
+    <a href="#top" class="serif mr-2 hidden shrink-0 text-[1.45rem] leading-none md:block">{config.nickname || config.childName}</a>
+    <div class="flex shrink-0 gap-0.5 rounded-full bg-surface p-1 text-[13.5px] font-medium" role="group" aria-label="Show">
+      <button type="button" class="pill rounded-full px-2.5 py-1.5 sm:px-3.5" data-filter-btn="all" aria-pressed="true">All <span class="tabular opacity-55 max-sm:hidden">{memories.stats.total}</span></button>
+      <button type="button" class="pill rounded-full px-2.5 py-1.5 sm:px-3.5" data-filter-btn="highlights" aria-pressed="false">Highlights</button>
+      <button type="button" class="pill rounded-full px-2.5 py-1.5 sm:px-3.5" data-filter-btn="milestones" aria-pressed="false">Milestones</button>
     </div>
-    <label class="relative ml-auto flex min-w-0 max-w-[260px] flex-1 items-center max-sm:w-9 max-sm:flex-none max-sm:focus-within:absolute max-sm:focus-within:inset-x-5 max-sm:focus-within:z-10 max-sm:focus-within:w-auto max-sm:focus-within:max-w-none">
+
+    <div class="relative ml-auto shrink-0">
+      <button type="button" data-menu-toggle="jump" class:list={[iconBtn, 'sm:flex sm:w-auto sm:gap-1.5 sm:px-3.5 sm:text-[13.5px] sm:font-medium']} aria-haspopup="menu" aria-expanded="false" aria-label="Jump to a chapter">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h6"/></svg>
+        <span class="hidden sm:inline">Jump to</span>
+      </button>
+      <div data-menu="jump" hidden role="menu" class:list={[menu, 'w-64']}>
+        {memories.chapters.map((c) => (
+          <a href={`#ch-${c.id}`} role="menuitem" data-chapter-link={c.id} class="flex items-baseline justify-between gap-3 rounded-xl px-3 py-2 text-[14px] hover:bg-surface aria-[current=true]:bg-accent-soft aria-[current=true]:text-accent-ink">
+            <span>{c.title}</span><span class="text-[12.5px] text-muted">{c.range}</span>
+          </a>
+        ))}
+        <a href="#growth" role="menuitem" class="block rounded-xl border-t border-line px-3 py-2 text-[14px] hover:bg-surface">Growing up</a>
+        {config.guestbook?.enabled && <a href="#wishes" role="menuitem" class="block rounded-xl px-3 py-2 text-[14px] hover:bg-surface">Family wishes</a>}
+      </div>
+    </div>
+
+    <label class="relative flex min-w-0 shrink-0 items-center sm:w-56 max-sm:w-9 max-sm:focus-within:absolute max-sm:focus-within:inset-x-4 max-sm:focus-within:z-20 max-sm:focus-within:w-auto">
       <span class="sr-only">Search captions, tags and months</span>
-      <svg class="pointer-events-none absolute left-3 text-muted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input type="search" data-search placeholder="Search" class="w-full rounded-full border-0 bg-surface py-2 pl-9 pr-3 max-sm:placeholder:text-transparent max-sm:focus:placeholder:text-muted text-[14px] text-ink placeholder:text-muted focus:outline-2 focus:outline-accent" autocomplete="off" />
+      <svg class="pointer-events-none absolute left-2.5 text-muted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" data-search placeholder="Search" class="h-9 w-full rounded-full border-0 bg-surface pl-8 pr-3 text-[14px] text-ink placeholder:text-muted focus:outline-2 focus:outline-accent max-sm:placeholder:text-transparent max-sm:focus:placeholder:text-muted" autocomplete="off" />
     </label>
+
     {allowSwitch && (
       <div class="relative shrink-0">
-        <button type="button" data-theme-toggle class="grid size-9 place-items-center rounded-full bg-surface text-ink hover:bg-surface-2" aria-haspopup="menu" aria-expanded="false" aria-label="Change look">
+        <button type="button" data-menu-toggle="theme" class={iconBtn} aria-haspopup="menu" aria-expanded="false" aria-label="Change look">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>
         </button>
-        <div data-theme-menu hidden role="menu" class="absolute right-0 top-11 w-52 rounded-2xl border border-line bg-bg p-1.5 shadow-[var(--shadow)]">
+        <div data-menu="theme" hidden role="menu" class:list={[menu, 'w-52']}>
           {themes.map(([id, name, bg, ink]) => (
             <button type="button" role="menuitemradio" data-theme-option={id} class="flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left text-[14px] hover:bg-surface aria-checked:font-semibold">
               <span class="size-5 rounded-full border border-line" style={`background:linear-gradient(135deg,${bg} 50%,${ink} 50%)`}></span>{name}
@@ -37,11 +56,4 @@ const allowSwitch = config.theme?.allowVisitorThemeSwitch !== false;
       </div>
     )}
   </div>
-  <nav class="no-scrollbar mx-auto flex max-w-[80rem] gap-1.5 overflow-x-auto px-5 pb-2.5 text-[13px] sm:px-8" aria-label="Jump to chapter">
-    {memories.chapters.map((c) => (
-      <a href={`#ch-${c.id}`} data-chapter-link={c.id} class="shrink-0 rounded-full border border-line px-3 py-1 text-ink-2 transition hover:border-transparent hover:bg-surface aria-[current=true]:border-transparent aria-[current=true]:bg-accent-soft aria-[current=true]:text-accent-ink">
-        {c.title} <span class="text-muted">{c.range}</span>
-      </a>
-    ))}
-  </nav>
 </div>

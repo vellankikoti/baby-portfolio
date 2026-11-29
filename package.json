@@ -12,7 +12,8 @@
     "dev": "node scripts/process-memories.mjs && astro dev",
     "build": "node scripts/process-memories.mjs && astro build && node scripts/finalize-dist.mjs",
     "build:site": "astro build && node scripts/finalize-dist.mjs",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "add-photos": "node scripts/add-photos.mjs"
   },
   "engines": {
     "node": ">=22"

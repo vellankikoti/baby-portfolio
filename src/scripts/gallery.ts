@@ -62,11 +62,10 @@ function init() {
   const lb = new Lightbox(byId);
   initOpeners(lb, data);
   initFilters();
-  initReel();
+  initMenus();
   initTheme();
   initChapterNav();
   initGuestbook();
-  initScrubber();
 }
 
 /* ───────────────────── Encrypted image loader ───────────────────── */
@@ -131,7 +130,7 @@ function initFilters() {
   };
   btns.forEach((b) => b.addEventListener('click', () => {
     setFilter(b.dataset.filterBtn!);
-    const top = timeline.getBoundingClientRect().top + scrollY - 120;
+    const top = timeline.getBoundingClientRect().top + scrollY - 70;
     if (scrollY > top) scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' });
   }));
   let t = 0;
@@ -142,28 +141,26 @@ function initFilters() {
   setFilter('all');
 }
 
-/* ─────────────────────────── Best moments reel ─────────────────────────── */
-function initReel() {
-  const track = document.querySelector<HTMLElement>('[data-reel-track]');
-  if (!track) return;
-  $$('[data-reel]').forEach((b) => b.addEventListener('click', () => track.scrollBy({ left: Number(b.dataset.reel) * track.clientWidth * 0.8, behavior: reduced ? 'auto' : 'smooth' })));
+/* ───────────────────────────── Menus (jump to, theme) ───────────────────────────── */
+function initMenus() {
+  const pairs = $$<HTMLButtonElement>('[data-menu-toggle]').map((t) => ({ t, m: $(`[data-menu="${t.dataset.menuToggle}"]`) }));
+  const close = (except?: HTMLElement) => pairs.forEach(({ t, m }) => { if (m !== except) { m.hidden = true; t.setAttribute('aria-expanded', 'false'); } });
+  for (const { t, m } of pairs) {
+    t.addEventListener('click', (e) => { e.stopPropagation(); close(m); m.hidden = !m.hidden; t.setAttribute('aria-expanded', String(!m.hidden)); syncTheme(); });
+    m.addEventListener('click', (e) => { if ((e.target as Element).closest('a,[role=menuitemradio]')) close(); });
+  }
+  document.addEventListener('click', (e) => { if (!pairs.some(({ m }) => m.contains(e.target as Node))) close(); });
+  addEventListener('keydown', (e) => e.key === 'Escape' && close());
 }
 
 /* ───────────────────────────── Theme ───────────────────────────── */
+const syncTheme = () => $$('[data-theme-option]').forEach((o) => o.setAttribute('aria-checked', String(o.dataset.themeOption === document.documentElement.dataset.theme)));
 function initTheme() {
-  const toggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
-  if (!toggle) return;
-  const menu = $('[data-theme-menu]');
-  const sync = () => $$('[data-theme-option]').forEach((o) => o.setAttribute('aria-checked', String(o.dataset.themeOption === document.documentElement.dataset.theme)));
-  const close = () => { menu.hidden = true; toggle.setAttribute('aria-expanded', 'false'); };
-  toggle.addEventListener('click', (e) => { e.stopPropagation(); menu.hidden = !menu.hidden; toggle.setAttribute('aria-expanded', String(!menu.hidden)); sync(); });
   $$('[data-theme-option]').forEach((o) => o.addEventListener('click', () => {
     document.documentElement.dataset.theme = o.dataset.themeOption!;
     try { localStorage.setItem('album-theme', o.dataset.themeOption!); } catch {}
-    sync(); close();
+    syncTheme();
   }));
-  document.addEventListener('click', (e) => { if (!menu.hidden && !menu.contains(e.target as Node)) close(); });
-  addEventListener('keydown', (e) => e.key === 'Escape' && close());
 }
 
 /* ─────────────────────────── Chapter nav state ─────────────────────────── */
@@ -173,10 +170,13 @@ function initChapterNav() {
     for (const en of entries) {
       if (!en.isIntersecting) continue;
       links.forEach((a, id) => a.setAttribute('aria-current', String(id === (en.target as HTMLElement).dataset.chapter)));
-      links.get((en.target as HTMLElement).dataset.chapter!)?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
     }
   }, { rootMargin: '-45% 0px -50% 0px' });
   $$('.chapter').forEach((c) => io.observe(c));
+  document.querySelector('[data-show-highlights]')?.addEventListener('click', () => {
+    $<HTMLButtonElement>('[data-filter-btn="highlights"]').click();
+    $('#filterbar').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+  });
 }
 
 /* ───────────────────────────── Guestbook ───────────────────────────── */
@@ -211,82 +211,6 @@ function initGuestbook() {
       btn.disabled = false;
     }
   });
-}
-
-/* ───────────────────────────── Scrubber ───────────────────────────── */
-function initScrubber() {
-  const root = document.querySelector<HTMLElement>('[data-scrubber]');
-  if (!root) return;
-  const track = $('[data-scrub-track]', root), marks = $('[data-scrub-marks]', root);
-  const thumb = $('[data-scrub-thumb]', root), bubble = $('[data-scrub-bubble]', root);
-  const timeline = $('#timeline');
-  let stops: { y: number; label: string; year: string }[] = [];
-  let hideT = 0, dragging = false;
-
-  const range = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
-  const layout = () => {
-    const h = track.clientHeight;
-    stops = $$('.month', timeline).filter((m) => !m.classList.contains('is-hidden')).map((m) => ({
-      y: m.getBoundingClientRect().top + scrollY - 130, label: m.dataset.label!, year: m.dataset.label!.split(' ')[1],
-    }));
-    let lastYear = '';
-    marks.innerHTML = stops.map((s) => {
-      const top = (Math.min(1, Math.max(0, s.y / range())) * h).toFixed(1);
-      const isYear = s.year !== lastYear;
-      lastYear = s.year;
-      return isYear
-        ? `<span class="absolute right-2 -translate-y-1/2 text-[11px] font-semibold text-muted sm:right-3" style="top:${top}px">${s.year}</span>`
-        : `<span class="absolute right-3 size-1 -translate-y-1/2 rounded-full bg-muted/50 sm:right-4" style="top:${top}px"></span>`;
-    }).join('');
-  };
-  const labelAt = (y: number) => {
-    let l = stops[0]?.label ?? '';
-    for (const s of stops) if (s.y <= y + 8) l = s.label;
-    return l;
-  };
-  const show = () => {
-    const r = timeline.getBoundingClientRect();
-    const inside = r.top < innerHeight * 0.6 && r.bottom > innerHeight * 0.5;
-    root.style.opacity = inside ? '1' : '0';
-    root.style.pointerEvents = inside ? '' : 'none';
-    thumb.style.top = `${(scrollY / range()) * track.clientHeight}px`;
-    thumb.style.opacity = '1';
-    root.classList.add('is-scrolling');
-    bubble.style.top = thumb.style.top;
-    bubble.textContent = labelAt(scrollY);
-    clearTimeout(hideT);
-    if (!dragging) hideT = window.setTimeout(() => { thumb.style.opacity = '0'; root.classList.remove('is-active', 'is-scrolling'); }, 1400);
-  };
-  const scrubTo = (clientY: number) => {
-    const r = track.getBoundingClientRect();
-    const f = Math.min(1, Math.max(0, (clientY - r.top) / r.height));
-    scrollTo({ top: f * range(), behavior: 'instant' as ScrollBehavior });
-  };
-  track.addEventListener('pointerdown', (e) => {
-    const coarse = e.pointerType === 'touch';
-    if (coarse && Math.abs(e.clientY - thumb.getBoundingClientRect().top - 18) > 44) return; // on touch, grab the thumb only
-    dragging = true;
-    root.classList.add('is-active');
-    track.setPointerCapture(e.pointerId);
-    scrubTo(e.clientY);
-    e.preventDefault();
-  });
-  track.addEventListener('pointermove', (e) => {
-    if (dragging) scrubTo(e.clientY);
-    else if (e.pointerType === 'mouse') { root.classList.add('is-active'); show(); }
-  });
-  const end = () => { dragging = false; show(); };
-  track.addEventListener('pointerup', end);
-  track.addEventListener('pointercancel', end);
-  track.addEventListener('pointerleave', () => !dragging && root.classList.remove('is-active'));
-  addEventListener('scroll', () => requestAnimationFrame(show), { passive: true });
-  const relayout = () => { layout(); show(); };
-  addEventListener('resize', relayout);
-  addEventListener('timeline:change', relayout);
-  addEventListener('load', relayout);
-  root.style.transition = 'opacity .3s';
-  relayout();
-  thumb.style.opacity = '0';
 }
 
 /* ───────────────────────────── Lightbox ───────────────────────────── */

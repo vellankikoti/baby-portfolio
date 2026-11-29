@@ -104,7 +104,7 @@ html {
   font-feature-settings: 'cv11', 'ss01', 'ss03';
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  scroll-padding-top: 76px;
+  scroll-padding-top: 72px;
 }
 body {
   background: var(--bg);
@@ -146,76 +146,73 @@ img { -webkit-user-drag: none; }
 @keyframes hero-settle { from { transform: scale(1.07); filter: blur(6px); } to { transform: none; filter: none; } }
 @keyframes hero-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 
-/* ───────────────────────── Story reel ───────────────────────── */
-.reel { scroll-snap-type: x mandatory; scroll-padding-inline: var(--reel-pad); padding-inline: var(--reel-pad); --reel-pad: max(1.25rem, calc((100vw - 80rem) / 2 + 2rem)); }
-.reel > * { scroll-snap-align: start; }
-.story-card { border-radius: var(--radius-card); }
-.story-card img { transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.1, 1); }
-.story-card:hover img { transform: scale(1.035); }
-
-/* ───────────────────────── Bento timeline grid ───────────────────────── */
-.bento-wrap { container-type: inline-size; }
-.bento {
-  --cols: 3;
-  --cell: calc((100cqi - (var(--cols) - 1) * var(--gap)) / var(--cols));
+/* ───────────────────────── Best moments mosaic ─────────────────────────
+   Lead frame 2×2 plus four 1×1: always a closed rectangle. */
+.best-grid {
   display: grid;
-  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-  grid-auto-rows: var(--cell);
-  grid-auto-flow: row dense;
-  gap: var(--gap);
+  gap: 4px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 44vw;
 }
-@container (min-width: 560px) { .bento { --cols: 4; } }
-@container (min-width: 860px) { .bento { --cols: 5; --gap: 4px; } }
-@container (min-width: 1140px) { .bento { --cols: 6; --gap: 4px; } }
+.best-tile { position: relative; overflow: hidden; border-radius: 4px; background: var(--tile-bg); cursor: zoom-in; }
+.best-tile.is-lead { grid-column: span 2; grid-row: span 2; }
+.best-tile img { transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.1, 1); }
+.best-tile:hover img { transform: scale(1.03); }
+@media (min-width: 768px) {
+  .best-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: clamp(170px, 19vw, 270px); }
+}
+/* Fewer than five best moments: let the lead fill the row. */
+.best-grid[data-count='1'] .is-lead, .best-grid[data-count='2'] .best-tile, .best-grid[data-count='4'] .is-lead { grid-column: 1 / -1; }
+
+/* ───────────────────────── Timeline: justified rows ─────────────────────────
+   Each tile grows in proportion to its aspect ratio, so every full row is flush on both edges
+   and all tiles in a row share one height. The ::after filler keeps the last row at its natural
+   height instead of blowing a lone photo up to full width. */
+.rows {
+  --row: 132px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 4px;
+}
+.rows::after { content: ''; flex: 999 1 0; }
+@media (min-width: 640px) { .rows { --row: 190px; } }
+@media (min-width: 1024px) { .rows { --row: 230px; } }
+[data-filter='highlights'] .rows { --row: 300px; }
+@media (max-width: 639px) { [data-filter='highlights'] .rows { --row: 200px; } }
 
 .tile {
   position: relative;
+  flex: var(--a) 1 calc(var(--a) * var(--row) * var(--k, 1));
+  aspect-ratio: var(--a);
+  min-width: 0;
   overflow: hidden;
-  border-radius: var(--radius-tile);
+  border-radius: 4px;
   background: var(--tile-bg);
   cursor: zoom-in;
-  display: block;
-  width: 100%;
-  height: 100%;
   padding: 0;
   border: 0;
 }
-.tile img, .tile picture { width: 100%; height: 100%; object-fit: cover; display: block; }
-.tile img { background-size: cover; background-position: center; transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.1, 1); }
+.tile picture, .tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.tile img { background-size: cover; background-position: center; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.1, 1); }
 .tile:hover img { transform: scale(1.025); }
-.tile::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px var(--line); border-radius: inherit; pointer-events: none; }
-.tile.is-spot { grid-column: span 2; grid-row: span 2; }
-.tile.is-tall { grid-row: span 2; }
-.tile.is-wide { grid-column: span 2; }
 .tile .tile-meta { opacity: 0; transition: opacity 0.25s ease; }
-.tile:hover .tile-meta, .tile:focus-visible .tile-meta, .tile.is-spot .tile-meta { opacity: 1; }
+.tile:hover .tile-meta, .tile:focus-visible .tile-meta, [data-filter='highlights'] .tile-meta { opacity: 1; }
 
-.milestone-card { grid-column: span 3; border-radius: 12px; }
-@container (min-width: 560px) { .milestone-card { grid-column: span 2; } }
-.milestone-card.is-big { grid-row: span 2; }
+.milestone-card { border-color: var(--accent-line); }
+.milestone-card[data-kind='celebration'] { border-color: var(--accent); }
+.milestone-card[data-kind='growth'] { border-color: var(--line); }
 
 /* Filtering */
 [data-filter='highlights'] .tile:not([data-tier='highlight']),
 [data-filter='highlights'] .milestone-card,
-[data-filter='milestones'] .tile { display: none; }
-[data-filter='highlights'] .tile[data-tier='highlight'] { grid-column: span 2; grid-row: span 2; }
-[data-filter='highlights'] .tile[data-tier='highlight'] .tile-meta { opacity: 1; }
+[data-filter='milestones'] .tile,
+[data-filter='milestones'] .rows { display: none; }
 .is-hidden { display: none !important; }
 
 /* ───────────────────────── Filter bar ───────────────────────── */
-.pill { transition: background-color 0.2s, color 0.2s, box-shadow 0.2s; }
+.pill { transition: background-color 0.2s, color 0.2s; }
 .pill[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
-
-/* ───────────────────────── Scrubber ───────────────────────── */
-.scrubber { touch-action: none; }
-.scrubber .thumb { transition: opacity 0.3s ease, width 0.2s ease; }
-.scrubber:not(.is-active) .bubble { opacity: 0; transform: translateX(6px); }
-.scrubber .bubble { transition: opacity 0.2s, transform 0.2s; }
-@media (pointer: coarse) {
-  .scrubber [data-scrub-marks] { opacity: 0; transition: opacity 0.4s; }
-  .scrubber.is-scrolling [data-scrub-marks], .scrubber.is-active [data-scrub-marks] { opacity: 1; }
-  .scrubber .thumb { width: 8px; height: 44px; }
-}
 
 /* ───────────────────────── Lightbox ───────────────────────── */
 .lb { --lb-ui: rgb(255 255 255 / 0.92); }

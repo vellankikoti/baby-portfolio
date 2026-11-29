@@ -69,6 +69,8 @@ In passcode mode the whole album and every image file are encrypted at build tim
 
 ## 3. Add photos
 
+**Bulk (recommended):** `npm run add-photos -- ~/Desktop/new-photos` converts HEIC, shrinks each photo to 2800 px (about 1–2 MB), keeps the date taken, removes GPS, pushes everything to the private photos repo in batches and starts a deploy. Browser uploads cap the size of each file; this has no limit.
+
 **With git:** copy photos from your phone or laptop into `uploads/photos/` with any file names, then commit and push. **With a CMS:** pick either of these.
 
 - **Pages CMS (easiest, free):** sign in at [app.pagescms.org](https://app.pagescms.org) with GitHub and open this repo. Use **Media** to drag in photos. **Album settings**, **Milestones & growth** and **Photo captions & pins** are forms. The config is in `.pages.yml`.
@@ -121,6 +123,7 @@ src/scripts/vault.ts            ← AES-GCM passcode gate (Web Crypto)
 | `npm run dev` | Process photos, then start the dev server |
 | `npm run build` | Process photos, build, then finalise (token path and encryption) |
 | `npm run process-photos` | Run only the photo pipeline (`--force`, `--no-scrub`) |
+| `npm run add-photos -- <folder>` | Shrink, convert (HEIC too) and push any number of photos to the private photos repo, then redeploy |
 | `npm run token` | Generate a share token |
 | `npm run preview` | Serve `dist/` locally (the album is at `/g/local-preview/` without a token) |
 

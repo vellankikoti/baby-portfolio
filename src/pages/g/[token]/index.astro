@@ -8,7 +8,6 @@ import Growth from '../../../components/Growth.astro';
 import Guestbook from '../../../components/Guestbook.astro';
 import Footer from '../../../components/Footer.astro';
 import Lightbox from '../../../components/Lightbox.astro';
-import Scrubber from '../../../components/Scrubber.astro';
 import PasscodeGate from '../../../components/PasscodeGate.astro';
 import { memories, shareToken, mediaBase, encrypted, pageTitle, longDate, timeOf } from '../../../lib/site';
 
@@ -28,7 +27,6 @@ const lightboxData = memories.photos.map((p) => ({
   <main id="vault">
     <Hero />
     <BestMoments />
-    <div class="h-14 sm:h-20"></div>
     <FilterBar />
     <Timeline />
     <Growth />
@@ -38,7 +36,6 @@ const lightboxData = memories.photos.map((p) => ({
   </main>
   <Fragment set:html="<!--VAULT:END-->" />
   <Lightbox />
-  <Scrubber />
   <script>
     import { boot } from '../../../scripts/gallery';
     boot();
