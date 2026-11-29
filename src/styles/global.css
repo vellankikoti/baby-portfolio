@@ -127,6 +127,21 @@ img { -webkit-user-drag: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
 /* ───────────────────────── Hero ───────────────────────── */
+/* Landscape screens: the cover fills the screen, cropped around its focus point.
+   Portrait screens: the whole cover is shown at its own shape, with the name on black below it,
+   so a landscape family photo is never cut down to its middle third. */
+.hero { height: 100svh; min-height: 560px; max-height: 1100px; }
+.hero-frame { position: absolute; inset: 0; z-index: -10; }
+.hero-img { object-position: var(--hero-focus, 50% 35%); }
+.hero-scrim { position: absolute; inset: 0; z-index: -10; }
+.hero-copy { height: 100%; }
+@media (orientation: portrait) {
+  .hero { height: auto; min-height: 0; max-height: none; }
+  .hero-frame { position: relative; z-index: auto; aspect-ratio: var(--hero-a, 4 / 5); max-height: 78svh; }
+  .hero-scrim { top: auto; height: 0; }
+  .hero-copy { height: auto; padding-top: 1.75rem; }
+  .hero-name { font-size: clamp(4.5rem, 22vw, 10rem); }
+}
 .hero-name {
   font-family: var(--font-serif);
   font-weight: 400;
