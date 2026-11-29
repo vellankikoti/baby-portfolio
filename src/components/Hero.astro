@@ -20,7 +20,7 @@ const born = longDate(`${config.birthDate}T12:00:00`).replace(/^\w+, /, '');
     <h1 class="hero-name">{config.childName}</h1>
     <div class="mt-6 flex flex-wrap items-end justify-between gap-x-10 gap-y-3 text-[15px] text-white/80">
       <p>Born {born}{config.nickname && <span>, known to most as <span class="text-white">{config.nickname}</span></span>}</p>
-      <p class="tabular">{memories.stats.total} memories so far{hero && <span class="hidden sm:inline">, cover from {shortDate(hero.date)}</span>}</p>
+      <p class="tabular">{memories.stats.total} {memories.stats.total === 1 ? "memory" : "memories"} so far{hero && <span class="hidden sm:inline">, cover from {shortDate(hero.date)}</span>}</p>
     </div>
   </div>
 </header>

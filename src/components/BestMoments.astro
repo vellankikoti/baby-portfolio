@@ -22,8 +22,8 @@ const items = memories.bestMoments.map((id) => photosById.get(id)!).filter(Boole
         </button>
       ))}
     </div>
-    <button type="button" data-show-highlights class="mt-5 text-[14.5px] font-medium text-accent-ink underline decoration-accent-line underline-offset-4 hover:decoration-accent">
+    {memories.stats.highlights > items.length && <button type="button" data-show-highlights class="mt-5 text-[14.5px] font-medium text-accent-ink underline decoration-accent-line underline-offset-4 hover:decoration-accent">
       See all {memories.stats.highlights} highlights in the timeline
-    </button>
+    </button>}
   </section>
 )}

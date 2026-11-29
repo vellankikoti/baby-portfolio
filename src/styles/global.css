@@ -136,7 +136,7 @@ img { -webkit-user-drag: none; }
 }
 .hero-scrim {
   background:
-    linear-gradient(to top, rgb(0 0 0 / 0.62) 0%, rgb(0 0 0 / 0.28) 34%, rgb(0 0 0 / 0) 62%),
+    linear-gradient(to top, rgb(0 0 0 / 0.78) 0%, rgb(0 0 0 / 0.5) 30%, rgb(0 0 0 / 0.12) 56%, rgb(0 0 0 / 0) 72%),
     linear-gradient(to bottom, rgb(0 0 0 / 0.28), rgb(0 0 0 / 0) 22%);
 }
 @media (prefers-reduced-motion: no-preference) {
