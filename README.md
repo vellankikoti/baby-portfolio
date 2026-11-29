@@ -28,7 +28,11 @@ npm run dev            # http://localhost:4321 → "Open local preview"
 
 > **Public or private repo?** On GitHub's free plan, Pages only works for **public** repos. With a public repo, anything committed to `uploads/photos/` is publicly visible on GitHub. Pick one:
 > - **GitHub Pro or Team:** make this repo private. Done.
-> - **Free plan:** keep this repo public with only demo photos, and put your real photos in a separate **private** repo (also free). Set the `PHOTOS_REPO` (`owner/name`) and `PHOTOS_REPO_TOKEN` secrets, using a fine-grained token with read-only *Contents*. The workflow pulls the photos in at build time and they never touch the public repo. A `photo-notes.json` and `milestones.json` in that repo's root override the ones here.
+> - **Free plan:** keep this repo public with only demo photos, and put your real photos in a separate **private** repo (also free). Set the `PHOTOS_REPO` (`owner/name`) secret plus a credential for it: either `PHOTOS_REPO_SSH_KEY`, the private half of a **read-only deploy key** on the photos repo, or `PHOTOS_REPO_TOKEN`, a fine-grained token with read-only *Contents*. The workflow pulls the photos in at build time and they never touch the public repo. Once the photos repo holds at least one photo, the demo set is dropped and the `photo-notes.json` and `milestones.json` in that repo's root replace the ones here. The workflow checks the photos repo every hour and redeploys when it has new commits. Use **Actions → Build & deploy album → Run workflow** to redeploy straight away.
+>
+> With real photos in play, the workflow never caches processed images, because caches in a public repo can be read by workflows from forks. It also deletes each deploy's build artifact as soon as Pages has it, because a public repo's artifacts can be downloaded by any signed-in GitHub user.
+>
+> GitHub pauses scheduled workflows in a public repo after 60 days with no commits. If the hourly check stops, re-enable it under **Actions**, or push any commit here.
 
 ## 2. Make the private share link (and, optionally, a passcode)
 

@@ -4,23 +4,65 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Hourly check of the private photos repo; rebuilds only when it has new commits.
+  schedule:
+    - cron: '17 * * * *'
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
   cancel-in-progress: false
 
+env:
+  # Optional: real photos live in a separate PRIVATE repo, pulled in at build time.
+  # Secrets: PHOTOS_REPO ("owner/name") plus either PHOTOS_REPO_SSH_KEY (read-only deploy key)
+  # or PHOTOS_REPO_TOKEN (fine-grained PAT with read-only Contents).
+  PHOTOS_REPO: ${{ secrets.PHOTOS_REPO }}
+
 jobs:
-  build:
+  check:
     runs-on: ubuntu-latest
-    env:
-      # Optional: keep your real photos in a separate PRIVATE repo (free) and pull them in at build time.
-      # Set secrets PHOTOS_REPO ("owner/name") and PHOTOS_REPO_TOKEN (fine-grained PAT, read-only contents).
-      PHOTOS_REPO: ${{ secrets.PHOTOS_REPO }}
+    outputs:
+      build: ${{ steps.decide.outputs.build }}
+    steps:
+      - name: Look up the photos repo's latest commit
+        id: head
+        if: github.event_name == 'schedule' && env.PHOTOS_REPO != ''
+        env:
+          SSH_KEY: ${{ secrets.PHOTOS_REPO_SSH_KEY }}
+          TOKEN: ${{ secrets.PHOTOS_REPO_TOKEN }}
+        run: |
+          if [ -n "$SSH_KEY" ]; then
+            install -m 600 /dev/null "$RUNNER_TEMP/key" && printf '%s\n' "$SSH_KEY" > "$RUNNER_TEMP/key"
+            export GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/key -o StrictHostKeyChecking=accept-new"
+            url="git@github.com:${PHOTOS_REPO}.git"
+          else
+            url="https://x-access-token:${TOKEN}@github.com/${PHOTOS_REPO}.git"
+          fi
+          echo "sha=$(git ls-remote "$url" HEAD | cut -f1)" >> "$GITHUB_OUTPUT"
+          rm -f "$RUNNER_TEMP/key"
+
+      - name: Was it already deployed?
+        id: seen
+        if: steps.head.outputs.sha != ''
+        uses: actions/cache/restore@v6
+        with:
+          path: .photos-head
+          key: photos-head-${{ steps.head.outputs.sha }}
+          lookup-only: true
+
+      - id: decide
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ]; then echo build=true
+          elif [ -n "${{ steps.head.outputs.sha }}" ] && [ "${{ steps.seen.outputs.cache-hit }}" != "true" ]; then echo build=true
+          else echo build=false; fi >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: check
+    if: needs.check.outputs.build == 'true'
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
 
@@ -29,23 +71,34 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: ${{ secrets.PHOTOS_REPO }}
-          token: ${{ secrets.PHOTOS_REPO_TOKEN }}
+          ssh-key: ${{ secrets.PHOTOS_REPO_SSH_KEY }}
+          token: ${{ secrets.PHOTOS_REPO_TOKEN || github.token }}
           path: .private-photos
+          persist-credentials: false
 
-      - name: Merge private photos into the dump
+      - name: Use the private photos instead of the demo set
+        id: photos
         if: env.PHOTOS_REPO != ''
         run: |
-          mkdir -p uploads/photos
-          find .private-photos -type f \( -iname '*.jp*g' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.avif' -o -iname '*.tif*' \) -exec cp {} uploads/photos/ \;
+          git -C .private-photos rev-parse HEAD > .photos-head
+          echo "sha=$(cat .photos-head)" >> "$GITHUB_OUTPUT"
+          found=$(find .private-photos -path .private-photos/.git -prune -o -type f \( -iname '*.jp*g' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.avif' -o -iname '*.tif*' \) -print)
+          if [ -z "$found" ]; then echo "No photos in the private repo yet; keeping the demo set."; exit 0; fi
+          rm -f uploads/photos/demo-*
+          printf '%s\n' "$found" | while IFS= read -r f; do cp "$f" uploads/photos/; done
           [ -f .private-photos/photo-notes.json ] && cp .private-photos/photo-notes.json src/data/photo-notes.json || true
           [ -f .private-photos/milestones.json ] && cp .private-photos/milestones.json src/data/milestones.json || true
+          echo "Using $(printf '%s\n' "$found" | wc -l) private photos."
 
       - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
 
-      - name: Cache processed images
+      # Only the demo build is cached: caches in a public repo can be read by workflows from forks,
+      # so processed copies of real photos never go into one.
+      - name: Cache processed images (demo photos only)
+        if: env.PHOTOS_REPO == ''
         uses: actions/cache@v6
         with:
           path: |
@@ -60,7 +113,7 @@ jobs:
       - run: npm ci
 
       - name: Process photos (EXIF dates, GPS strip, quality scoring, AVIF/WebP)
-        run: npm run process-photos
+        run: npm run process-photos -- --quiet
 
       - name: Build site
         run: npm run build:site
@@ -73,13 +126,41 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+          retention-days: 1
+
+      - name: Remember which photos commit was deployed
+        if: steps.photos.outputs.sha != ''
+        uses: actions/cache/save@v6
+        continue-on-error: true
+        with:
+          path: .photos-head
+          key: photos-head-${{ steps.photos.outputs.sha }}
 
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  # Artifacts of a public repo are downloadable by any signed-in GitHub user, and this one holds the
+  # secret album path and every image, so it is deleted as soon as Pages has it.
+  cleanup:
+    needs: [build, deploy]
+    if: always() && needs.build.result != 'skipped'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for id in $(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts" -q '.artifacts[].id'); do
+            gh api -X DELETE "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts/$id" && echo "Deleted artifact $id"
+          done
