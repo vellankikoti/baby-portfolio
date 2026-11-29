@@ -22,11 +22,11 @@ jobs:
       # Set secrets PHOTOS_REPO ("owner/name") and PHOTOS_REPO_TOKEN (fine-grained PAT, read-only contents).
       PHOTOS_REPO: ${{ secrets.PHOTOS_REPO }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Pull photos from private repo
         if: env.PHOTOS_REPO != ''
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           repository: ${{ secrets.PHOTOS_REPO }}
           token: ${{ secrets.PHOTOS_REPO_TOKEN }}
@@ -40,13 +40,13 @@ jobs:
           [ -f .private-photos/photo-notes.json ] && cp .private-photos/photo-notes.json src/data/photo-notes.json || true
           [ -f .private-photos/milestones.json ] && cp .private-photos/milestones.json src/data/milestones.json || true
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
 
       - name: Cache processed images
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             .cache
@@ -55,7 +55,7 @@ jobs:
           restore-keys: media-
 
       - id: pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       - run: npm ci
 
@@ -70,7 +70,7 @@ jobs:
           SHARE_TOKEN: ${{ secrets.SHARE_TOKEN }}
           SITE_PASSCODE: ${{ secrets.SITE_PASSCODE }}
 
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
@@ -82,4 +82,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
