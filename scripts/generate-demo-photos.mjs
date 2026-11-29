@@ -9,11 +9,15 @@
  * quality-highlighting engine at work.
  */
 import sharp from 'sharp';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readdir, readFile, unlink } from 'node:fs/promises';
 import path from 'node:path';
 
 const OUT = path.resolve('uploads/photos');
 await mkdir(OUT, { recursive: true });
+for (const f of await readdir(OUT)) if (f.startsWith('demo-')) await unlink(path.join(OUT, f));
+
+const { birthDate } = JSON.parse(await readFile(path.resolve('src/config/baby.config.json'), 'utf8'));
+const [by, bm, bd] = birthDate.split('-').map(Number);
 
 let seed = 20250612;
 const rnd = () => ((seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296);
@@ -65,12 +69,13 @@ function scene(w, h, pal, kind) {
 const exifDate = (d) => `${d.getFullYear()}:${String(d.getMonth() + 1).padStart(2, '0')}:${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:00`;
 const fileDate = (d) => exifDate(d).replace(/:/g, '').replace(' ', '_');
 
-const birth = new Date(2025, 5, 12);
+const birth = new Date(by, bm - 1, bd);
+const span = Math.floor((Date.now() - birth) / 864e5);
 const RATIOS = [[3, 2], [2, 3], [4, 5], [1, 1], [3, 2], [4, 3]];
 let made = 0;
 
 // Spread ~46 shots from a few weeks before birth to "today", denser in the newborn months.
-for (let dayOffset = -24; dayOffset < 535; ) {
+for (let dayOffset = -24; dayOffset < span; ) {
   const d = new Date(birth);
   d.setDate(d.getDate() + dayOffset);
   d.setHours(7 + Math.floor(rnd() * 12), Math.floor(rnd() * 60));
@@ -98,6 +103,6 @@ for (let dayOffset = -24; dayOffset < 535; ) {
     })
     .toFile(path.join(OUT, name));
   made++;
-  dayOffset += dayOffset < 90 ? 3 + Math.floor(rnd() * 6) : 9 + Math.floor(rnd() * 16);
+  dayOffset += dayOffset < 90 ? 3 + Math.floor(rnd() * 6) : dayOffset < 540 ? 9 + Math.floor(rnd() * 16) : 18 + Math.floor(rnd() * 22);
 }
 console.log(`✨ Generated ${made} demo photos in uploads/photos/`);

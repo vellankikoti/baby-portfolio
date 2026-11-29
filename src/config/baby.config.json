@@ -1,9 +1,9 @@
 {
   "$schema": "./baby.config.schema.json",
-  "childName": "Aria",
-  "nickname": "Ari",
-  "birthDate": "2025-06-12",
-  "parentsNames": "Maya & Dev",
+  "childName": "Ayra Vellanki",
+  "nickname": "Ovi",
+  "birthDate": "2023-08-19",
+  "parentsNames": "Koti & Anannya",
   "welcomeNote": "Every day with you is a new favourite day. This little album is where we keep the tiny, ordinary, extraordinary moments — so one day you can see how loved you were from the very first breath.",
   "privacy": {
     "mode": "unlisted-link",
@@ -27,6 +27,6 @@
     "provider": "web3forms",
     "accessKey": "",
     "formspreeId": "",
-    "prompt": "Leave a little note for Aria to read when she's older."
+    "prompt": "Leave a little note for Ovi to read when she's older."
   }
 }

@@ -1,7 +1,7 @@
 {
   "milestones": [
     {
-      "date": "2025-06-12",
+      "date": "2023-08-19",
       "title": "Hello, world",
       "kind": "celebration",
       "note": "Born at 6:42 in the morning, right as the sun came up. Tiny fists, loud opinions.",
@@ -9,13 +9,13 @@
       "weightKg": 3.2
     },
     {
-      "date": "2025-07-21",
+      "date": "2023-09-27",
       "title": "First real smile",
       "kind": "first",
       "note": "Not gas this time. Grandma swears she saw it first."
     },
     {
-      "date": "2025-08-12",
+      "date": "2023-10-19",
       "title": "Two-month check-up",
       "kind": "growth",
       "note": "Strong neck, strong lungs.",
@@ -23,43 +23,43 @@
       "weightKg": 5.1
     },
     {
-      "date": "2025-09-03",
+      "date": "2023-11-10",
       "title": "First laugh",
       "kind": "first",
       "note": "Dad sneezed. Apparently that is the funniest thing that has ever happened."
     },
     {
-      "date": "2025-10-19",
+      "date": "2023-12-26",
       "title": "Rolled over",
       "kind": "first",
       "note": "Back to tummy, then looked very surprised about it."
     },
     {
-      "date": "2025-12-12",
+      "date": "2024-02-18",
       "title": "Six-month check-up",
       "kind": "growth",
       "heightCm": 66.4,
       "weightKg": 7.6
     },
     {
-      "date": "2025-12-20",
+      "date": "2024-02-26",
       "title": "First taste of mango",
       "kind": "first",
       "note": "Instant fan. Most of it ended up in her hair."
     },
     {
-      "date": "2026-02-02",
+      "date": "2024-04-10",
       "title": "Sat up all by herself",
       "kind": "first"
     },
     {
-      "date": "2026-04-08",
+      "date": "2024-06-14",
       "title": "First word: “ba”",
       "kind": "first",
       "note": "We are choosing to believe it means ball. Or banana. Or bath."
     },
     {
-      "date": "2026-06-12",
+      "date": "2024-08-18",
       "title": "First birthday",
       "kind": "celebration",
       "note": "Cake was optional. Wrapping paper was not.",
@@ -67,17 +67,33 @@
       "weightKg": 9.6
     },
     {
-      "date": "2026-06-28",
+      "date": "2024-09-03",
       "title": "First steps",
       "kind": "first",
       "note": "Three wobbly steps across the living room, straight into Dad’s arms."
     },
     {
-      "date": "2026-10-14",
+      "date": "2024-12-20",
       "title": "Sixteen-month check-up",
       "kind": "growth",
       "heightCm": 80.3,
       "weightKg": 10.5
+    },
+    {
+      "date": "2025-08-19",
+      "title": "Second birthday",
+      "kind": "celebration",
+      "note": "Blew out both candles on the first try, then asked to do it again.",
+      "heightCm": 87.4,
+      "weightKg": 12.3
+    },
+    {
+      "date": "2026-08-19",
+      "title": "Third birthday",
+      "kind": "celebration",
+      "note": "Planned the whole party herself. The theme was “everything”.",
+      "heightCm": 95.6,
+      "weightKg": 14.2
     }
   ]
 }
