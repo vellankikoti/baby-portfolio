@@ -1,0 +1,69 @@
+---
+import { milestones, shortDate, config } from '../lib/site';
+import { ageParts } from '../lib/age.mjs';
+
+const rows = milestones.filter((m) => m.heightCm || m.weightKg);
+const W = 460, H = 210, PAD = { l: 38, r: 70, t: 20, b: 32 };
+
+function chart(key: 'heightCm' | 'weightKg', unit: string) {
+  const pts = rows.filter((r) => r[key] != null).map((r) => ({ x: ageParts(config.birthDate, r.date).totalDays / 30.44, y: r[key] as number, r }));
+  if (pts.length < 2) return null;
+  const xMax = Math.max(...pts.map((p) => p.x)) || 1;
+  const yMin = Math.floor(Math.min(...pts.map((p) => p.y)) * 0.9), yMax = Math.ceil(Math.max(...pts.map((p) => p.y)) * 1.04);
+  const sx = (x: number) => PAD.l + (x / xMax) * (W - PAD.l - PAD.r);
+  const sy = (y: number) => H - PAD.b - ((y - yMin) / (yMax - yMin)) * (H - PAD.t - PAD.b);
+  const ticks = [yMin, Math.round((yMin + yMax) / 2), yMax];
+  const xTicks = Array.from({ length: Math.floor(xMax / 3) + 1 }, (_, i) => i * 3);
+  const path = pts.map((p, i) => `${i ? 'L' : 'M'}${sx(p.x).toFixed(1)},${sy(p.y).toFixed(1)}`).join(' ');
+  return { pts, sx, sy, ticks, xTicks, path, unit };
+}
+const charts = [
+  { title: 'Height', c: chart('heightCm', 'cm') },
+  { title: 'Weight', c: chart('weightKg', 'kg') },
+].filter((x) => x.c);
+---
+{rows.length > 0 && (
+  <section id="growth" class="mx-auto max-w-[80rem] px-5 pt-24 sm:px-8 sm:pt-32" aria-labelledby="growth-title">
+    <h2 id="growth-title" class="heading text-[2rem] leading-tight sm:text-[2.6rem]">Growing up</h2>
+    <p class="mt-1.5 text-[15px] text-muted">Measurements from check-ups, plotted by age in months.</p>
+    <div class="mt-8 grid gap-4 md:grid-cols-2">
+      {charts.map(({ title, c }) => (
+        <figure class="rounded-[var(--radius-card)] bg-surface p-5 sm:p-6">
+          <figcaption class="text-[15px] font-semibold">{title} <span class="font-normal text-muted">in {c!.unit}</span></figcaption>
+          <svg viewBox={`0 0 ${W} ${H}`} class="growth-chart mt-3 w-full overflow-visible" role="img" aria-label={`${title} over time, from ${c!.pts[0].y} to ${c!.pts.at(-1)!.y} ${c!.unit}`}>
+            {c!.ticks.map((t) => (
+              <g>
+                <line x1={PAD.l} x2={W - PAD.r} y1={c!.sy(t)} y2={c!.sy(t)} stroke="var(--line)" />
+                <text x={PAD.l - 8} y={c!.sy(t) + 4} text-anchor="end" font-size="12.5" fill="var(--muted)">{t}</text>
+              </g>
+            ))}
+            {c!.xTicks.map((t) => (
+              <text x={c!.sx(t)} y={H - 8} text-anchor="middle" font-size="12.5" fill="var(--muted)">{t === 0 ? 'Birth' : `${t} mo`}</text>
+            ))}
+            <path d={c!.path} fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+            {c!.pts.map((p, i) => (
+              <g class="growth-pt">
+                <circle cx={c!.sx(p.x)} cy={c!.sy(p.y)} r="4.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2" />
+                <circle cx={c!.sx(p.x)} cy={c!.sy(p.y)} r="16" fill="transparent" tabindex="0" aria-label={`${p.y} ${c!.unit} at ${p.r.age}`}>
+                  <title>{`${p.y} ${c!.unit}, ${p.r.age} (${shortDate(`${p.r.date}T12:00`)})`}</title>
+                </circle>
+                {i === c!.pts.length - 1 && <text x={c!.sx(p.x) + 10} y={c!.sy(p.y) + 4} font-size="14" font-weight="600" fill="var(--ink)">{p.y} {c!.unit}</text>}
+              </g>
+            ))}
+          </svg>
+        </figure>
+      ))}
+    </div>
+    <details class="mt-4 rounded-2xl border border-line px-5 py-3 text-[14px]">
+      <summary class="cursor-pointer text-ink-2">Show all measurements</summary>
+      <table class="tabular mt-3 w-full text-left">
+        <thead class="text-muted"><tr><th class="py-1.5 font-medium">Date</th><th class="font-medium">Age</th><th class="text-right font-medium">Height</th><th class="text-right font-medium">Weight</th></tr></thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr class="border-t border-line"><td class="py-2">{shortDate(`${r.date}T12:00`)}</td><td>{r.age}</td><td class="text-right">{r.heightCm ? `${r.heightCm} cm` : ''}</td><td class="text-right">{r.weightKg ? `${r.weightKg} kg` : ''}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </details>
+  </section>
+)}

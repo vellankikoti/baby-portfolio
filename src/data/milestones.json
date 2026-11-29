@@ -1,0 +1,83 @@
+{
+  "milestones": [
+    {
+      "date": "2025-06-12",
+      "title": "Hello, world",
+      "kind": "celebration",
+      "note": "Born at 6:42 in the morning, right as the sun came up. Tiny fists, loud opinions.",
+      "heightCm": 49.5,
+      "weightKg": 3.2
+    },
+    {
+      "date": "2025-07-21",
+      "title": "First real smile",
+      "kind": "first",
+      "note": "Not gas this time. Grandma swears she saw it first."
+    },
+    {
+      "date": "2025-08-12",
+      "title": "Two-month check-up",
+      "kind": "growth",
+      "note": "Strong neck, strong lungs.",
+      "heightCm": 57.1,
+      "weightKg": 5.1
+    },
+    {
+      "date": "2025-09-03",
+      "title": "First laugh",
+      "kind": "first",
+      "note": "Dad sneezed. Apparently that is the funniest thing that has ever happened."
+    },
+    {
+      "date": "2025-10-19",
+      "title": "Rolled over",
+      "kind": "first",
+      "note": "Back to tummy, then looked very surprised about it."
+    },
+    {
+      "date": "2025-12-12",
+      "title": "Six-month check-up",
+      "kind": "growth",
+      "heightCm": 66.4,
+      "weightKg": 7.6
+    },
+    {
+      "date": "2025-12-20",
+      "title": "First taste of mango",
+      "kind": "first",
+      "note": "Instant fan. Most of it ended up in her hair."
+    },
+    {
+      "date": "2026-02-02",
+      "title": "Sat up all by herself",
+      "kind": "first"
+    },
+    {
+      "date": "2026-04-08",
+      "title": "First word: “ba”",
+      "kind": "first",
+      "note": "We are choosing to believe it means ball. Or banana. Or bath."
+    },
+    {
+      "date": "2026-06-12",
+      "title": "First birthday",
+      "kind": "celebration",
+      "note": "Cake was optional. Wrapping paper was not.",
+      "heightCm": 75.2,
+      "weightKg": 9.6
+    },
+    {
+      "date": "2026-06-28",
+      "title": "First steps",
+      "kind": "first",
+      "note": "Three wobbly steps across the living room, straight into Dad’s arms."
+    },
+    {
+      "date": "2026-10-14",
+      "title": "Sixteen-month check-up",
+      "kind": "growth",
+      "heightCm": 80.3,
+      "weightKg": 10.5
+    }
+  ]
+}

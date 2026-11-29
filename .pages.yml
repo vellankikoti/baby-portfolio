@@ -1,0 +1,87 @@
+# Pages CMS (https://pagescms.org) — free, no server. Sign in with GitHub at app.pagescms.org,
+# pick this repo, and you get: a Media library (drag-and-drop photo dump) + forms for the files below.
+media:
+  input: uploads/photos
+  output: /uploads/photos
+  extensions: [jpg, jpeg, png, webp, avif, tif, tiff]
+
+content:
+  - name: settings
+    label: Album settings
+    type: file
+    path: src/config/baby.config.json
+    format: json
+    fields:
+      - { name: childName, label: Child's name, type: string, required: true }
+      - { name: nickname, label: Nickname, type: string }
+      - { name: birthDate, label: Birth date, type: date, required: true, options: { format: "yyyy-MM-dd" } }
+      - { name: parentsNames, label: Parents' names, type: string }
+      - { name: welcomeNote, label: Welcome note, type: text }
+      - name: privacy
+        label: Privacy
+        type: object
+        fields:
+          - { name: mode, label: Mode, type: select, options: { values: [unlisted-link, passcode] } }
+          - { name: shareToken, label: "Share token (leave empty in public repos — use the SHARE_TOKEN secret)", type: string }
+          - { name: passcodeHash, label: "Unused (passcode lives in the SITE_PASSCODE secret)", type: string, hidden: true }
+          - { name: $comment, type: string, hidden: true }
+      - name: theme
+        label: Look & feel
+        type: object
+        fields:
+          - { name: preset, label: Theme, type: select, options: { values: [gallery-white, warm-linen, soft-sage, starlight-dark] } }
+          - { name: accentColor, label: Accent colour (hex), type: string, pattern: "^#([0-9a-fA-F]{3}){1,2}$" }
+          - { name: fontStyle, label: Heading style, type: select, options: { values: [sans, editorial] } }
+          - { name: allowVisitorThemeSwitch, label: Let visitors switch theme, type: boolean }
+      - name: highlights
+        label: Highlight engine
+        type: object
+        fields:
+          - { name: highlightRatio, label: Share of photos promoted to highlights (0–1), type: number }
+          - { name: minScore, label: Minimum quality score for a highlight (0–100), type: number }
+          - { name: bestMomentsCount, label: Photos in the Best Moments reel, type: number }
+      - name: guestbook
+        label: Family wishes
+        type: object
+        fields:
+          - { name: enabled, label: Show the wishes form, type: boolean }
+          - { name: provider, label: Provider, type: select, options: { values: [web3forms, formspree] } }
+          - { name: accessKey, label: Web3Forms access key, type: string }
+          - { name: formspreeId, label: Formspree form ID, type: string }
+          - { name: prompt, label: Prompt text, type: string }
+
+  - name: milestones
+    label: Milestones & growth
+    type: file
+    path: src/data/milestones.json
+    format: json
+    fields:
+      - name: milestones
+        label: Milestones
+        type: object
+        list: true
+        fields:
+          - { name: date, label: Date, type: date, required: true, options: { format: "yyyy-MM-dd" } }
+          - { name: title, label: Title, type: string, required: true }
+          - { name: kind, label: Kind, type: select, options: { values: [first, growth, celebration] } }
+          - { name: note, label: Note, type: text }
+          - { name: heightCm, label: Height (cm), type: number }
+          - { name: weightKg, label: Weight (kg), type: number }
+
+  - name: notes
+    label: Photo captions & pins
+    type: file
+    path: src/data/photo-notes.json
+    format: json
+    fields:
+      - name: notes
+        label: Notes
+        type: object
+        list: true
+        fields:
+          - { name: file, label: "Photo file name (as in uploads/photos)", type: string, required: true }
+          - { name: caption, label: Caption, type: string }
+          - { name: story, label: Story, type: text }
+          - { name: tags, label: Tags, type: string, list: true }
+          - { name: featured, label: "Pin as highlight", type: boolean }
+          - { name: hidden, label: "Hide from album", type: boolean }

@@ -1,0 +1,32 @@
+{
+  "$schema": "./baby.config.schema.json",
+  "childName": "Aria",
+  "nickname": "Ari",
+  "birthDate": "2025-06-12",
+  "parentsNames": "Maya & Dev",
+  "welcomeNote": "Every day with you is a new favourite day. This little album is where we keep the tiny, ordinary, extraordinary moments — so one day you can see how loved you were from the very first breath.",
+  "privacy": {
+    "mode": "unlisted-link",
+    "shareToken": "",
+    "passcodeHash": "",
+    "$comment": "Keep shareToken EMPTY in a public repo — set the SHARE_TOKEN Actions secret instead. passcodeHash is intentionally unused: in passcode mode the album is AES-256-GCM encrypted with a key derived from the SITE_PASSCODE secret, so no guessable hash is ever published."
+  },
+  "theme": {
+    "preset": "gallery-white",
+    "accentColor": "#B24C63",
+    "fontStyle": "editorial",
+    "allowVisitorThemeSwitch": true
+  },
+  "highlights": {
+    "highlightRatio": 0.18,
+    "minScore": 58,
+    "bestMomentsCount": 10
+  },
+  "guestbook": {
+    "enabled": true,
+    "provider": "web3forms",
+    "accessKey": "",
+    "formspreeId": "",
+    "prompt": "Leave a little note for Aria to read when she's older."
+  }
+}

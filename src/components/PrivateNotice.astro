@@ -1,0 +1,16 @@
+---
+import { galleryPath } from '../lib/site';
+interface Props { code?: string }
+const { code } = Astro.props;
+const dev = import.meta.env.DEV;
+---
+<main class="grid min-h-[100svh] place-items-center px-6 text-center">
+  <div class="max-w-[26rem]">
+    <div class="mx-auto grid size-14 place-items-center rounded-2xl bg-surface text-muted">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+    </div>
+    <h1 class="serif mt-6 text-[2.4rem] leading-none">{code ? 'Nothing here' : 'This album is private'}</h1>
+    <p class="mt-3 text-[15px] leading-relaxed text-muted">It can only be opened with the exact link the family shared with you. If you were sent one, check that the whole link was copied.</p>
+    {dev && <a href={galleryPath()} class="mt-8 inline-block rounded-full bg-ink px-5 py-2.5 text-[14px] font-semibold text-bg">Open local preview (dev only)</a>}
+  </div>
+</main>

@@ -1,0 +1,85 @@
+name: Build & deploy album
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # Optional: keep your real photos in a separate PRIVATE repo (free) and pull them in at build time.
+      # Set secrets PHOTOS_REPO ("owner/name") and PHOTOS_REPO_TOKEN (fine-grained PAT, read-only contents).
+      PHOTOS_REPO: ${{ secrets.PHOTOS_REPO }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Pull photos from private repo
+        if: env.PHOTOS_REPO != ''
+        uses: actions/checkout@v5
+        with:
+          repository: ${{ secrets.PHOTOS_REPO }}
+          token: ${{ secrets.PHOTOS_REPO_TOKEN }}
+          path: .private-photos
+
+      - name: Merge private photos into the dump
+        if: env.PHOTOS_REPO != ''
+        run: |
+          mkdir -p uploads/photos
+          find .private-photos -type f \( -iname '*.jp*g' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.avif' -o -iname '*.tif*' \) -exec cp {} uploads/photos/ \;
+          [ -f .private-photos/photo-notes.json ] && cp .private-photos/photo-notes.json src/data/photo-notes.json || true
+          [ -f .private-photos/milestones.json ] && cp .private-photos/milestones.json src/data/milestones.json || true
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Cache processed images
+        uses: actions/cache@v4
+        with:
+          path: |
+            .cache
+            public/media
+          key: media-${{ hashFiles('uploads/photos/**', 'scripts/process-memories.mjs') }}
+          restore-keys: media-
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      - run: npm ci
+
+      - name: Process photos (EXIF dates, GPS strip, quality scoring, AVIF/WebP)
+        run: npm run process-photos
+
+      - name: Build site
+        run: npm run build:site
+        env:
+          SITE_URL: ${{ steps.pages.outputs.origin }}
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          SHARE_TOKEN: ${{ secrets.SHARE_TOKEN }}
+          SITE_PASSCODE: ${{ secrets.SITE_PASSCODE }}
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

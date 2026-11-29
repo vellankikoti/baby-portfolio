@@ -1,0 +1,48 @@
+{
+  "notes": [
+    {
+      "file": "demo-IMG_20250613_145000.jpg",
+      "caption": "Day one at home",
+      "story": "We drove home at 15 km/h the whole way. You slept through all of it.",
+      "tags": [
+        "home",
+        "newborn"
+      ]
+    },
+    {
+      "file": "demo-IMG_20250815_075800.jpg",
+      "caption": "Morning light in the nursery",
+      "tags": [
+        "nursery",
+        "morning"
+      ]
+    },
+    {
+      "file": "demo-IMG_20251227_074900.jpg",
+      "caption": "First winter morning",
+      "story": "Bundled up in four layers for a walk that lasted eleven minutes.",
+      "tags": [
+        "winter",
+        "walks"
+      ]
+    },
+    {
+      "file": "demo-IMG_20260417_120900.jpg",
+      "caption": "Spring picnic",
+      "story": "Grass was the most interesting thing in the entire park.",
+      "tags": [
+        "outdoors",
+        "family"
+      ],
+      "featured": true
+    },
+    {
+      "file": "demo-IMG_20250524_184300.jpg",
+      "caption": "Waiting for you",
+      "story": "Three weeks to go. The crib was built (twice).",
+      "tags": [
+        "pregnancy"
+      ]
+    }
+  ]
+}

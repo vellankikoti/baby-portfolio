@@ -1,0 +1,117 @@
+---
+import Photo from './Photo.astro';
+import { memories, milestones, photosById, monthLabelOf, shortDate, type Photo as P, type Milestone } from '../lib/site';
+
+type Item = { type: 'photo'; date: string; photo: P } | { type: 'milestone'; date: string; m: Milestone };
+
+const photosByMonth = Map.groupBy(memories.photos, (p) => p.month);
+const msByMonth = Map.groupBy(milestones, (m) => m.month);
+const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
+
+// A calendar month can straddle two chapters (e.g. birth month), so filter by both.
+const photosIn = (month: string, chapter: string) => (photosByMonth.get(month) ?? []).filter((p) => p.chapter === chapter);
+function itemsFor(month: string, chapter: string): Item[] {
+  const ph: Item[] = photosIn(month, chapter).map((p) => ({ type: 'photo', date: p.date, photo: p }));
+  const ms: Item[] = (msByMonth.get(month) ?? []).filter((m) => m.chapter === chapter).map((m) => ({ type: 'milestone', date: `${m.date}T00:00:00`, m }));
+  return [...ph, ...ms].sort((a, b) => a.date.localeCompare(b.date));
+}
+
+let tall = 0, wide = 0;
+function shapeOf(p: P) {
+  if (p.spotlight) return 'is-spot';
+  if (p.aspect < 0.78 && tall++ % 2 === 0) return 'is-tall';
+  if (p.aspect > 1.45 && wide++ % 3 === 0) return 'is-wide';
+  return '';
+}
+const searchText = (...s: (string | undefined)[]) => s.filter(Boolean).join(' ').toLowerCase();
+
+// Months that have milestones but no photos still appear in their chapter.
+const chapterMonths = memories.chapters.map((c) => ({
+  ...c,
+  months: [...new Set([...c.months, ...milestones.filter((m) => m.chapter === c.id).map((m) => m.month)])].sort(),
+}));
+---
+<div id="timeline" class="mx-auto max-w-[80rem] px-2 pr-9 pt-10 sm:pl-8 sm:pr-16 2xl:pr-8">
+  {chapterMonths.map((c) => {
+    const cover = photosById.get(c.cover)!;
+    return (
+      <section id={`ch-${c.id}`} data-chapter={c.id} class="chapter pt-12 first:pt-4 sm:pt-20" aria-labelledby={`ch-${c.id}-t`}>
+        <button type="button" data-open={cover.id} class="group relative block aspect-[4/5] w-full overflow-hidden rounded-[var(--radius-card)] bg-surface text-left text-white sm:aspect-[21/9]" aria-label={`${c.title}, ${c.range}. Open cover photo.`}>
+          <Photo photo={cover} sizes="(min-width: 1280px) 1216px, 100vw" target={1600} class="absolute inset-0 h-full w-full object-cover transition duration-[1.2s] ease-out group-hover:scale-[1.02]" />
+          <span class="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent"></span>
+          <span class="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-3 p-6 sm:p-10">
+            <span>
+              <span class="block text-[14px] text-white/80">{c.range}</span>
+              <span id={`ch-${c.id}-t`} class="serif block text-[3.2rem] leading-[0.95] sm:text-[5.5rem]">{c.title}</span>
+            </span>
+            <span class="tabular text-[14px] text-white/80">{plural(c.count, 'photo')}</span>
+          </span>
+        </button>
+
+        {c.months.map((month) => {
+          const items = itemsFor(month, c.id);
+          const ph = photosIn(month, c.id);
+          const ages = ph.length ? (ph[0].age === ph.at(-1)!.age ? ph[0].age : `${ph[0].age} to ${ph.at(-1)!.age}`) : '';
+          return (
+            <div class="month pt-10 sm:pt-14" id={`m-${c.id}-${month}`} data-month={month} data-label={monthLabelOf(month)}>
+              <div class="mb-3.5 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-3 sm:px-0">
+                <h3 class="heading text-[1.55rem] leading-tight sm:text-[1.85rem]">{monthLabelOf(month)}</h3>
+                <p class="text-[13.5px] text-muted">{ph.length ? `${plural(ph.length, 'photo')}, ${ages}` : 'Milestones'}</p>
+              </div>
+              <div class="bento-wrap">
+                <div class="bento">
+                  {items.map((it) =>
+                    it.type === 'photo' ? (
+                      <button
+                        type="button"
+                        class:list={['tile', shapeOf(it.photo)]}
+                        data-open={it.photo.id}
+                        data-tier={it.photo.tier}
+                        data-search={searchText(it.photo.caption, it.photo.story, it.photo.tags.join(' '), monthLabelOf(month), it.photo.age, c.title)}
+                        aria-label={`${it.photo.caption || 'Photo'}, ${it.photo.age}, ${shortDate(it.photo.date)}`}
+                      >
+                        <Photo photo={it.photo} sizes={it.photo.spotlight ? '(min-width: 1280px) 420px, 66vw' : '(min-width: 1280px) 210px, 33vw'} target={it.photo.spotlight ? 960 : 480} />
+                        {(it.photo.spotlight || it.photo.caption) && (
+                          <span class="tile-meta pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent px-3 pb-2.5 pt-8 text-left text-white">
+                            {it.photo.caption && <span class="serif block truncate text-[1.15rem] leading-tight">{it.photo.caption}</span>}
+                            <span class="block text-[12px] text-white/80">{it.photo.age}</span>
+                          </span>
+                        )}
+                        {it.photo.tier === 'highlight' && !it.photo.spotlight && (
+                          <span class="pointer-events-none absolute right-1.5 top-1.5 grid size-5 place-items-center rounded-full bg-black/35 text-white backdrop-blur" title="Highlight">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>
+                          </span>
+                        )}
+                      </button>
+                    ) : (
+                      <article
+                        class:list={[
+                          'milestone-card flex flex-col justify-between overflow-hidden p-4 sm:p-5',
+                          it.m.note && 'is-big',
+                          it.m.kind === 'celebration' ? 'bg-accent text-white' : it.m.kind === 'growth' ? 'bg-surface text-ink' : 'bg-accent-soft text-ink',
+                        ]}
+                        data-search={searchText(it.m.title, it.m.note, it.m.kind, monthLabelOf(month), 'milestone')}
+                      >
+                        <p class:list={['text-[12.5px]', it.m.kind === 'celebration' ? 'text-white/80' : 'text-muted']}>
+                          {it.m.kind === 'growth' ? 'Growth' : it.m.kind === 'celebration' ? 'Celebration' : 'A first'}, {shortDate(`${it.m.date}T12:00`)}
+                        </p>
+                        <div>
+                          <h4 class:list={['serif leading-[1.05]', it.m.note ? 'text-[1.75rem] sm:text-[2.1rem]' : 'text-[1.5rem] sm:text-[1.7rem]']}>{it.m.title}</h4>
+                          {it.m.note && <p class:list={['mt-2 line-clamp-3 text-[13.5px] leading-snug', it.m.kind === 'celebration' ? 'text-white/90' : 'text-ink-2']}>{it.m.note}</p>}
+                          <p class:list={['mt-2 text-[12.5px] tabular', it.m.kind === 'celebration' ? 'text-white/80' : 'text-muted']}>
+                            {it.m.age}{it.m.heightCm && `, ${it.m.heightCm} cm`}{it.m.weightKg && `, ${it.m.weightKg} kg`}
+                          </p>
+                        </div>
+                      </article>
+                    ),
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </section>
+    );
+  })}
+  <p data-empty hidden class="py-24 text-center text-muted">Nothing matches that search. Try a month, like “June”, or a tag.</p>
+</div>

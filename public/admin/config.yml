@@ -1,0 +1,88 @@
+# Decap CMS — https://decapcms.org/docs/configuration-options/
+backend:
+  name: github
+  repo: vellankikoti/baby-portfolio
+  branch: main
+  # base_url: https://your-oauth-proxy.workers.dev   # see README → "Decap CMS"
+
+media_folder: uploads/photos        # the photo dump: every upload lands here
+public_folder: /uploads/photos
+publish_mode: simple
+
+collections:
+  - name: album
+    label: Album
+    files:
+      - name: settings
+        label: Album settings
+        file: src/config/baby.config.json
+        format: json
+        fields:
+          - { name: childName, label: "Child's name", widget: string }
+          - { name: nickname, label: Nickname, widget: string, required: false }
+          - { name: birthDate, label: Birth date, widget: datetime, format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false }
+          - { name: parentsNames, label: "Parents' names", widget: string, required: false }
+          - { name: welcomeNote, label: Welcome note, widget: text, required: false }
+          - name: privacy
+            label: Privacy
+            widget: object
+            fields:
+              - { name: mode, label: Mode, widget: select, options: [unlisted-link, passcode] }
+              - { name: shareToken, label: "Share token (keep empty — use the SHARE_TOKEN secret)", widget: string, required: false }
+              - { name: passcodeHash, label: Unused, widget: hidden, required: false }
+          - name: theme
+            label: Look & feel
+            widget: object
+            fields:
+              - { name: preset, label: Theme, widget: select, options: [gallery-white, warm-linen, soft-sage, starlight-dark] }
+              - { name: accentColor, label: Accent colour, widget: color, required: false }
+              - { name: fontStyle, label: Heading style, widget: select, options: [sans, editorial] }
+              - { name: allowVisitorThemeSwitch, label: Let visitors switch theme, widget: boolean, default: true }
+          - name: highlights
+            label: Highlight engine
+            widget: object
+            fields:
+              - { name: highlightRatio, label: Share promoted to highlights (0–1), widget: number, value_type: float }
+              - { name: minScore, label: Minimum quality score, widget: number, value_type: float }
+              - { name: bestMomentsCount, label: Best Moments reel size, widget: number, value_type: int }
+          - name: guestbook
+            label: Family wishes
+            widget: object
+            fields:
+              - { name: enabled, label: Show the wishes form, widget: boolean }
+              - { name: provider, label: Provider, widget: select, options: [web3forms, formspree] }
+              - { name: accessKey, label: Web3Forms access key, widget: string, required: false }
+              - { name: formspreeId, label: Formspree form ID, widget: string, required: false }
+              - { name: prompt, label: Prompt, widget: string, required: false }
+      - name: milestones
+        label: Milestones & growth
+        file: src/data/milestones.json
+        format: json
+        fields:
+          - name: milestones
+            label: Milestones
+            widget: list
+            summary: "{{fields.date}} — {{fields.title}}"
+            fields:
+              - { name: date, label: Date, widget: datetime, format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false }
+              - { name: title, label: Title, widget: string }
+              - { name: kind, label: Kind, widget: select, options: [first, growth, celebration], default: first }
+              - { name: note, label: Note, widget: text, required: false }
+              - { name: heightCm, label: Height (cm), widget: number, value_type: float, required: false }
+              - { name: weightKg, label: Weight (kg), widget: number, value_type: float, required: false }
+      - name: notes
+        label: Photo captions & pins
+        file: src/data/photo-notes.json
+        format: json
+        fields:
+          - name: notes
+            label: Notes
+            widget: list
+            summary: "{{fields.file}} — {{fields.caption}}"
+            fields:
+              - { name: file, label: "Photo file name (in uploads/photos)", widget: string }
+              - { name: caption, label: Caption, widget: string, required: false }
+              - { name: story, label: Story, widget: text, required: false }
+              - { name: tags, label: Tags, widget: list, required: false }
+              - { name: featured, label: Pin as highlight, widget: boolean, required: false }
+              - { name: hidden, label: Hide from album, widget: boolean, required: false }

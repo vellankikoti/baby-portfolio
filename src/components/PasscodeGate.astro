@@ -1,0 +1,17 @@
+---
+import { config } from '../lib/site';
+---
+<div data-gate class="fixed inset-0 z-[90] grid place-items-center bg-bg px-6" hidden>
+  <form data-gate-form class="w-full max-w-[22rem] text-center">
+    <div class="mx-auto grid size-14 place-items-center rounded-2xl bg-accent-soft text-accent-ink">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+    </div>
+    <h1 class="serif mt-6 text-[2.4rem] leading-none">A private album</h1>
+    <p class="mt-3 text-[15px] text-muted">Enter the family passcode to open it. Everything is decrypted on this device; nothing is sent anywhere.</p>
+    <label class="sr-only" for="passcode">Family passcode</label>
+    <input id="passcode" name="passcode" type="password" autocomplete="current-password" required autofocus class="mt-7 w-full rounded-2xl border border-line bg-surface px-4 py-3.5 text-center text-[17px] tracking-wide text-ink focus:border-accent focus:outline-none" placeholder="Passcode" />
+    <label class="mt-3 flex items-center justify-center gap-2 text-[13.5px] text-muted"><input type="checkbox" name="remember" class="accent-[var(--accent)]" /> Remember on this device</label>
+    <button type="submit" class="mt-5 w-full rounded-2xl bg-ink py-3.5 text-[15px] font-semibold text-bg transition hover:opacity-85 disabled:opacity-60">Open album</button>
+    <p data-gate-error class="mt-4 min-h-5 text-[14px] text-accent-ink" role="alert"></p>
+  </form>
+</div>

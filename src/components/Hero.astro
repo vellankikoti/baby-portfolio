@@ -1,0 +1,35 @@
+---
+import Photo from './Photo.astro';
+import { config, memories, photosById, currentAge, longDate, shortDate } from '../lib/site';
+const hero = memories.hero ? photosById.get(memories.hero) : undefined;
+const born = longDate(`${config.birthDate}T12:00:00`).replace(/^\w+, /, '');
+---
+<header class="relative isolate h-[100svh] min-h-[560px] max-h-[1100px] w-full overflow-hidden bg-black text-white" id="top">
+  {hero && (
+    <div class="absolute inset-0 -z-10">
+      <Photo photo={hero} sizes="(orientation: portrait) 170vh, 100vw" target={2400} eager class="hero-img h-full w-full object-cover" alt={`${config.childName}, ${hero.age}`} />
+    </div>
+  )}
+  <div class="hero-scrim absolute inset-0 -z-10"></div>
+
+  <div class="hero-copy mx-auto flex h-full max-w-[80rem] flex-col justify-end px-5 pb-10 sm:px-8 sm:pb-14">
+    <p class="mb-5 inline-flex w-fit items-center gap-2 rounded-full bg-white/15 px-3.5 py-1.5 text-[13px] font-medium backdrop-blur-md">
+      <span class="relative flex size-2"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-white/70 motion-reduce:hidden"></span><span class="relative inline-flex size-2 rounded-full bg-white"></span></span>
+      {currentAge} today
+    </p>
+    <h1 class="hero-name">{config.childName}</h1>
+    <div class="mt-6 flex flex-wrap items-end justify-between gap-x-10 gap-y-3 text-[15px] text-white/80">
+      <p>Born {born}{config.nickname && <span>, known to most as <span class="text-white">{config.nickname}</span></span>}</p>
+      <p class="tabular">{memories.stats.total} memories so far{hero && <span class="hidden sm:inline">, cover from {shortDate(hero.date)}</span>}</p>
+    </div>
+  </div>
+</header>
+
+{config.welcomeNote && (
+  <section class="mx-auto max-w-[44rem] px-6 pb-6 pt-20 sm:pt-28" aria-label="A note from the parents">
+    <p class="serif text-[1.65rem] leading-[1.42] text-ink sm:text-[2.05rem] sm:leading-[1.38]">
+      <span class="italic">Dear {config.nickname || config.childName},</span> {config.welcomeNote}
+    </p>
+    {config.parentsNames && <p class="mt-7 text-[15px] text-muted">With all our love, {config.parentsNames}</p>}
+  </section>
+)}

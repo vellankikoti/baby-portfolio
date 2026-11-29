@@ -1,0 +1,30 @@
+---
+import { config } from '../lib/site';
+const g = config.guestbook ?? {};
+const endpoint = g.provider === 'formspree' ? (g.formspreeId ? `https://formspree.io/f/${g.formspreeId}` : '') : g.accessKey ? 'https://api.web3forms.com/submit' : '';
+const field = 'mt-1.5 w-full rounded-xl border border-line bg-bg px-3.5 py-2.5 text-[15px] text-ink placeholder:text-muted focus:border-accent focus:outline-none';
+---
+{g.enabled && (
+  <section id="wishes" class="mx-auto max-w-[80rem] px-5 pt-24 sm:px-8 sm:pt-32" aria-labelledby="wishes-title">
+    <div class="grid gap-10 rounded-[var(--radius-card)] bg-accent-soft p-6 sm:p-10 lg:grid-cols-[1fr_1.15fr] lg:gap-16 lg:p-14">
+      <div>
+        <h2 id="wishes-title" class="serif text-[2.6rem] leading-[1] sm:text-[3.6rem]">Family wishes</h2>
+        <p class="mt-4 max-w-[34ch] text-[16px] leading-relaxed text-ink-2">{g.prompt || `Leave a note for ${config.childName}.`} Notes go privately to {config.parentsNames || 'the parents'} and are never shown on this page.</p>
+      </div>
+      <form data-guestbook data-endpoint={endpoint} data-provider={g.provider} class="grid gap-4" novalidate>
+        {g.provider !== 'formspree' && <input type="hidden" name="access_key" value={g.accessKey} />}
+        <input type="hidden" name="subject" value={`A new wish for ${config.childName}`} />
+        <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" />
+        <div class="grid gap-4 sm:grid-cols-2">
+          <label class="text-[14px] font-medium">Your name<input required name="name" class={field} placeholder="Grandma Lily" autocomplete="name" /></label>
+          <label class="text-[14px] font-medium">How you know {config.nickname || config.childName}<input name="relationship" class={field} placeholder="Grandmother, aunt, friend…" /></label>
+        </div>
+        <label class="text-[14px] font-medium">Your note<textarea required name="message" rows="5" class={`${field} resize-y`} placeholder={`Dear ${config.nickname || config.childName}, …`}></textarea></label>
+        <div class="flex flex-wrap items-center gap-4">
+          <button type="submit" class="rounded-full bg-ink px-6 py-3 text-[15px] font-semibold text-bg transition hover:opacity-85 disabled:opacity-50">Send wish</button>
+          <p data-guestbook-status class="text-[14px] text-ink-2" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+    </div>
+  </section>
+)}

@@ -1,0 +1,43 @@
+---
+/**
+ * Responsive photo. Normal mode → native <picture> AVIF/WebP srcset with LQIP background.
+ * Passcode mode → <img data-enc>, decrypted on-screen by the vault loader.
+ */
+import { type Photo, src, srcset, pickWidth, encrypted } from '../lib/site';
+interface Props { photo: Photo; sizes: string; target?: number; eager?: boolean; class?: string; alt?: string }
+const { photo, sizes, target = 640, eager = false, class: cls = '', alt } = Astro.props;
+const altText = alt ?? (photo.caption || `Photo from ${photo.age}`);
+const style = `background-image:url(${photo.lqip});background-color:${photo.color}`;
+const fallback = src(photo, pickWidth(photo, target));
+---
+{encrypted ? (
+  <img
+    data-enc={photo.id}
+    data-widths={photo.widths.join(',')}
+    data-target={target}
+    alt={altText}
+    width={photo.width}
+    height={photo.height}
+    class={cls}
+    style={style}
+    decoding="async"
+  />
+) : (
+  <picture>
+    <source type="image/avif" srcset={srcset(photo, 'avif')} sizes={sizes} />
+    <img
+      src={fallback}
+      srcset={srcset(photo)}
+      sizes={sizes}
+      alt={altText}
+      width={photo.width}
+      height={photo.height}
+      class={cls}
+      style={style}
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : 'auto'}
+      decoding="async"
+      onload="this.style.backgroundImage='none'"
+    />
+  </picture>
+)}
